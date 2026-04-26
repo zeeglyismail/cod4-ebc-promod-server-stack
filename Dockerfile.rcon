@@ -1,0 +1,14 @@
+FROM php:7.4-apache
+
+# Enable required PHP extensions for RCON
+# PHP-Rcon needs socket support for UDP communication with the game server
+RUN docker-php-ext-install sockets
+
+# Enable Apache mod_rewrite (just in case)
+RUN a2enmod rewrite
+
+# Set working directory
+WORKDIR /var/www/html
+
+# Apache runs on port 80 inside container (mapped to 8080 outside)
+EXPOSE 80

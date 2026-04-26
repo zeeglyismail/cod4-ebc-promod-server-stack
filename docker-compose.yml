@@ -1,0 +1,57 @@
+services:
+  # ============================================
+  # CoD4x Game Server with eBc Promod v1.2
+  # (Explicit Bouncers Promod — cleaned fork of Promod 2.20
+  #  with ranks + prestiges, runs on modern CoD4x 18+/21+.)
+  # ============================================
+  cod4x:
+    image: alexandercurl/cod4x-server:latest
+    container_name: cod4x-server
+    hostname: cod4x-server
+    restart: unless-stopped
+    ports:
+      - "28960:28960/tcp"
+      - "28960:28960/udp"
+    volumes:
+      - ./gamefiles/main:/home/user/cod4/main
+      - ./gamefiles/zone:/home/user/cod4/zone
+      - ./mods:/home/user/cod4/mods
+      - ./server-config/server.cfg:/home/user/cod4/main/server.cfg:ro
+      - ./usermaps:/home/user/cod4/usermaps
+      - ./plugins:/home/user/cod4/plugins
+      - cod4x-logs:/home/user/cod4/main/logs
+    command: >
+      +set dedicated 2
+      +set fs_game "mods/pml220"
+      +set sv_authorizemode "-1"
+      +exec server.cfg
+      +map_rotate
+    networks:
+      - cod4net
+
+  # ============================================
+  # PHP-Rcon Web Admin Panel (PHP 7.4 + Apache)
+  # ============================================
+  rcon-panel:
+    build:
+      context: .
+      dockerfile: Dockerfile.rcon
+    container_name: cod4-rcon-panel
+    hostname: cod4-rcon-panel
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - ./rcon-panel:/var/www/html
+      - ./gamefiles/main:/var/www/html/srvlogs:ro
+    depends_on:
+      - cod4x
+    networks:
+      - cod4net
+
+volumes:
+  cod4x-logs:
+
+networks:
+  cod4net:
+    driver: bridge
